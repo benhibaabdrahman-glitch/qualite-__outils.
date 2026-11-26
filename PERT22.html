@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratoire Qualité - Explication Visuelle, Vocale et Guide de Tracé</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.6;
+      padding: 14px;
+    }
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 14px 18px;
+      text-align: center;
+      margin-bottom: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .header .summary {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .header .status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #34d399;
+      margin-top: 4px;
+    }
+    .scene-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .canvas-box {
+      background: #0b1120;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 8px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 400px;
+    }
+    .guide-box {
+      background: #064e3b;
+      color: #a7f3d0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      margin-bottom: 7px;
+      text-align: left;
+    }
+    .sub-box {
+      background: #172554;
+      color: #fde047;
+      font-size: 0.94rem;
+      padding: 9px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.92; }
+    .step-counter {
+      margin-left: auto;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 id="titleLbl"></h1>
+      <div class="summary" id="descLbl"></div>
+      <div class="status" id="statusLbl">Prêt pour l'explication visuelle et vocale.</div>
+    </div>
+
+    <div class="scene-tabs" id="sceneTabs"></div>
+
+    <div class="canvas-box">
+      <canvas id="sceneCanvas" width="1020" height="400"></canvas>
+    </div>
+
+    <div class="guide-box" id="guideLbl"></div>
+    <div class="sub-box" id="subLbl"></div>
+
+    <div class="controls">
+      <button class="btn" style="background:#334155;" onclick="prevScene()">⏮ Précédent</button>
+      <button class="btn" id="playBtn" style="background:#0284c7;" onclick="togglePlay()">⏸ Pause</button>
+      <button class="btn" style="background:#475569;" onclick="replayScene()">🔄 Rejouer</button>
+      <button class="btn" id="modeBtn" style="background:#0d9488;" onclick="toggleViewMode()">✏️ Voix : Guide de tracé</button>
+      <button class="btn" id="voiceBtn" style="background:#7c3aed;" onclick="toggleVoice()">🔊 Audio : Activé</button>
+      <button class="btn" style="background:#d97706;" onclick="testAudio()">🔔 Tester l'audio</button>
+      <button class="btn" style="background:#10b981;" onclick="nextScene()">Suivant ⏭</button>
+      <span class="step-counter" id="stepLbl">1 / 6</span>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        id: "gantt",
+        title: "1. Diagramme de GANTT - Planification des tâches et du temps",
+        summary: "Définition : Tableau visuel montrant les tâches et leur durée. Objectif : Connaître le début et la fin de chaque étape et suivre le respect du planning.",
+        voiceText: "Partie 1 : Diagramme de Gantt. C'est un outil de planification visuel qui présente les étapes de travail et la durée de chacune dans l'atelier, comme la commande client, l'atelier carrosserie, l'atelier peinture, l'assemblage final et le contrôle qualité. Il permet de suivre l'avancement et de vérifier s'il y a du retard ou si la production respecte les délais.",
+        drawGuide: "Comment tracer un diagramme de Gantt : 1) Tracez un tableau avec un axe vertical à gauche indiquant les tâches et un axe horizontal en haut représentant le temps en jours ou semaines. 2) En face de chaque tâche, tracez une barre horizontale du jour de début jusqu'à la fin de sa durée. 3) Classez les barres selon l'ordre d'exécution ou le chevauchement pour visualiser clairement chaque étape."
+      },
+      {
+        id: "pert",
+        title: "2. Méthode PERT - Réseau d'activités et chemin critique",
+        summary: "Définition : Réseau reliant les activités selon leur ordre et leur durée. Objectif : Identifier le chemin critique qui ne tolère aucun retard.",
+        voiceText: "Partie 2 : Méthode PERT. Cette méthode montre l'enchaînement des étapes et met en évidence le chemin critique en rouge. Tout retard, même d'un seul jour, sur une étape du chemin critique entraîne un retard sur la livraison finale, tandis que les autres étapes disposent d'une marge.",
+        drawGuide: "Comment tracer un réseau PERT : 1) Dessinez des cercles ou cases représentant les étapes ou jalons comme le début, les ateliers et la livraison. 2) Reliez-les par des flèches indiquant le sens de succession et inscrivez la durée au-dessus de chaque flèche. 3) Additionnez les durées de chaque chemin du début à la fin, puis coloriez en rouge le chemin le plus long : c'est le chemin critique."
+      },
+      {
+        id: "ishikawa",
+        title: "3. Diagramme d'ISHIKAWA (5M) - Analyse des causes de défauts",
+        summary: "Définition : Diagramme en arête de poisson classant les causes potentielles d'un problème. Objectif : Recenser les causes dans cinq catégories clés.",
+        voiceText: "Partie 3 : Diagramme d'Ishikawa ou modèle des 5M. Lorsqu'un défaut apparaît sur un produit ou une pièce, nous classons les causes possibles en cinq catégories : Matière première, Machines et équipements, Main-d'œuvre, Milieu de travail et Méthode ou procédure appliquée.",
+        drawGuide: "Comment tracer un diagramme d'Ishikawa : 1) Tracez une flèche horizontale de la gauche vers la droite pour l'arête centrale et placez le défaut à la tête, à droite. 2) Tracez des branches obliques reliées à l'axe central pour les 5M : Matière, Machines, Main-d'œuvre, Milieu et Méthode. 3) Ajoutez des sous-branches sur chaque catégorie pour détailler les causes secondaires."
+      },
+      {
+        id: "pareto",
+        title: "4. Diagramme de PARETO - Règle 80 / 20 et priorisation",
+        summary: "Définition : Graphique classant les défauts par ordre décroissant avec la courbe cumulée. Objectif : Cibler les causes majeures responsables de la majorité des problèmes.",
+        voiceText: "Partie 4 : Diagramme de Pareto ou règle des 80 / 20. Il montre qu'un nombre limité de causes principales est responsable de la grande majorité des défauts et problèmes. On traite donc en priorité les défauts les plus fréquents pour obtenir une amélioration rapide.",
+        drawGuide: "Comment tracer un diagramme de Pareto : 1) Classez les types de défauts ou causes par ordre décroissant, du plus grand au plus petit, et non au hasard. 2) Tracez des barres verticales selon le pourcentage ou la fréquence de chaque cause. 3) Calculez le pourcentage cumulé, tracez sa courbe et ajoutez une ligne horizontale à 80 % pour repérer les causes prioritaires."
+      },
+      {
+        id: "five_why",
+        title: "5. Technique des 5 POURQUOI (5 WHY) - Remonter à la cause racine",
+        summary: "Définition : Poser la question « Pourquoi ? » en chaîne plusieurs fois. Objectif : Atteindre la cause racine réelle plutôt que de traiter uniquement le symptôme.",
+        voiceText: "Partie 5 : Technique des 5 Pourquoi. Lorsqu'une anomalie survient, on demande pourquoi étape par étape jusqu'à trouver la cause racine réelle. En corrigeant la cause racine, le problème ne se reproduira plus, contrairement au simple traitement du symptôme visible.",
+        drawGuide: "Comment tracer une chaîne des 5 Pourquoi : 1) Inscrivez le problème ou le symptôme visible dans le premier cadre. 2) Tracez une flèche ou un cadre suivant qui pose la question « Pourquoi ? » et y répond à partir de la réponse précédente. 3) Répétez l'enchaînement de haut en bas jusqu'à la cause racine, puis mettez-la en évidence."
+      },
+      {
+        id: "pdca",
+        title: "6. Roue de DEMING (PDCA) - Amélioration continue de la qualité",
+        summary: "Définition : Cycle continu en quatre étapes : Planifier (Plan), Faire (Do), Vérifier (Check), Agir (Act). Objectif : Améliorer les processus en continu et standardiser les solutions efficaces.",
+        voiceText: "Partie 6 : Roue de Deming ou cycle PDCA. Elle repose sur l'amélioration continue en quatre étapes : Planifier et définir la solution, Faire ou tester sur le terrain, Vérifier et analyser les résultats, puis Agir en généralisant la solution efficace et en recommençant le cycle.",
+        drawGuide: "Comment tracer la roue PDCA : 1) Tracez un cercle divisé en quatre quadrants égaux ou quatre flèches reliées en boucle fermée. 2) Nommez les étapes dans l'ordre : Planifier (Plan), Faire (Do), Vérifier (Check) et Agir (Act). 3) Inscrivez « Amélioration continue » au centre pour montrer que le cycle ne s'arrête jamais."
+      }
+    ];
+
+    let currentScene = 0;
+    let progress = 0.0;
+    let playing = true;
+    let voiceEnabled = true;
+    let viewMode = "explain";
+
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getActiveSpokenText(scene) {
+      return viewMode === "draw_guide" ? scene.drawGuide : scene.voiceText;
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakFrench(text) {
+      stopAudio();
+      if (!voiceEnabled) {
+        document.getElementById("statusLbl").textContent = "🔇 Audio désactivé.";
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("statusLbl").textContent = "ℹ️ La synthèse vocale n'est pas prise en charge par ce navigateur.";
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "fr-FR";
+      utter.rate = 0.98;
+      utter.onstart = () => {
+        document.getElementById("statusLbl").textContent = "🔊 Lecture audio en cours...";
+      };
+      utter.onend = () => {
+        document.getElementById("statusLbl").textContent = "✅ Lecture audio terminée.";
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function testAudio() {
+      speakFrench("Test audio dans le casque. Si vous entendez cette phrase, le son fonctionne correctement.");
+    }
+
+    function toggleViewMode() {
+      const btn = document.getElementById("modeBtn");
+      if (viewMode === "explain") {
+        viewMode = "draw_guide";
+        btn.textContent = "📘 Voix : Explication générale";
+        btn.style.background = "#2563eb";
+      } else {
+        viewMode = "explain";
+        btn.textContent = "✏️ Voix : Guide de tracé";
+        btn.style.background = "#0d9488";
+      }
+      speakFrench(getActiveSpokenText(SCENES[currentScene]));
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById("voiceBtn");
+      if (voiceEnabled) {
+        btn.textContent = "🔊 Audio : Activé";
+        btn.style.background = "#7c3aed";
+        speakFrench(getActiveSpokenText(SCENES[currentScene]));
+      } else {
+        btn.textContent = "🔇 Audio : Désactivé";
+        btn.style.background = "#475569";
+        stopAudio();
+        document.getElementById("statusLbl").textContent = "🔇 Audio désactivé.";
+      }
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("sceneTabs");
+      container.innerHTML = "";
+      SCENES.forEach((sc, idx) => {
+        const b = document.createElement("button");
+        b.className = "tab-btn" + (idx === currentScene ? " active" : "");
+        b.textContent = sc.title.split(" - ")[0];
+        b.onclick = () => loadScene(idx);
+        container.appendChild(b);
+      });
+    }
+
+    function loadScene(idx) {
+      currentScene = (idx + SCENES.length) % SCENES.length;
+      progress = 0.0;
+      playing = true;
+      const playBtn = document.getElementById("playBtn");
+      playBtn.textContent = "⏸ Pause";
+      playBtn.style.background = "#0284c7";
+
+      const sc = SCENES[currentScene];
+      document.getElementById("titleLbl").textContent = sc.title;
+      document.getElementById("descLbl").textContent = sc.summary;
+      document.getElementById("guideLbl").textContent = "✏️ " + sc.drawGuide;
+      document.getElementById("subLbl").textContent = "🎙️ Explication détaillée : " + sc.voiceText;
+      document.getElementById("stepLbl").textContent = `${currentScene + 1} / ${SCENES.length}`;
+      renderTabs();
+      speakFrench(getActiveSpokenText(sc));
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      const playBtn = document.getElementById("playBtn");
+      if (playing) {
+        playBtn.textContent = "⏸ Pause";
+        playBtn.style.background = "#0284c7";
+      } else {
+        playBtn.textContent = "▶ Reprendre";
+        playBtn.style.background = "#f59e0b";
+      }
+    }
+
+    function replayScene() {
+      progress = 0.0;
+      playing = true;
+      const playBtn = document.getElementById("playBtn");
+      playBtn.textContent = "⏸ Pause";
+      playBtn.style.background = "#0284c7";
+      speakFrench(getActiveSpokenText(SCENES[currentScene]));
+    }
+
+    function nextScene() {
+      loadScene(currentScene + 1);
+    }
+
+    function prevScene() {
+      loadScene(currentScene - 1);
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 10;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGantt(p) {
+      for (let i = 1; i <= 8; i++) {
+        const x = 250 + (i - 1) * 90;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 34);
+        ctx.lineTo(x, 355);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(`Jour ${i}`, x + 45, 22);
+      }
+
+      const tasks = [
+        ["1. Commande client", 0, 1, "#38bdf8", "Réception et planification"],
+        ["2. Atelier carrosserie", 1, 2, "#818cf8", "Soudage et formage"],
+        ["3. Atelier peinture", 3, 2, "#f472b6", "Apprêt et peinture"],
+        ["4. Assemblage final", 5, 2, "#34d399", "Moteur, tableau et suspension"],
+        ["5. Contrôle qualité", 7, 1, "#fbbf24", "Inspection avant livraison"]
+      ];
+
+      tasks.forEach(([name, start, dur, color, note], idx) => {
+        const y = 60 + idx * 57;
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 13px Tahoma, Arial";
+        ctx.textAlign = "left";
+        ctx.fillText(name, 20, y + 20);
+
+        const taskP = Math.max(0.0, Math.min(1.0, (p - idx * 0.14) / 0.35));
+        if (taskP > 0) {
+          const x1 = 250 + start * 90 + 4;
+          const w = (dur * 90 - 8) * taskP;
+          ctx.fillStyle = color;
+          ctx.fillRect(x1, y, w, 30);
+
+          if (taskP > 0.75) {
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "bold 12px Tahoma, Arial";
+            ctx.textAlign = "left";
+            ctx.fillText(`${dur} j - ${note}`, x1 + w + 10, y + 19);
+          }
+        }
+      });
+    }
+
+    function drawPert(p) {
+      const nodes = {
+        A: [120, 190, ["Début", "(0 j)"], true],
+        B: [370, 95, ["Carrosserie", "(3 j)"], true],
+        C: [370, 285, ["Pièces", "(2 j)"], false],
+        D: [640, 95, ["Peinture", "(4 j)"], true],
+        E: [640, 285, ["Approvision.", "(2 j)"], false],
+        F: [885, 190, ["Livraison", "Total : 9 j"], true]
+      };
+      const edges = [
+        ["A", "B", "3 j", true],
+        ["A", "C", "2 j", false],
+        ["B", "D", "4 j", true],
+        ["C", "E", "2 j", false],
+        ["D", "F", "2 j", true],
+        ["E", "F", "1 j", false]
+      ];
+
+      edges.forEach(([u, v, label, crit], idx) => {
+        const ep = Math.max(0.0, Math.min(1.0, (p - idx * 0.1) / 0.3));
+        if (ep > 0) {
+          const [x1, y1] = nodes[u];
+          const [x2, y2] = nodes[v];
+          const cx = x1 + (x2 - x1) * ep;
+          const cy = y1 + (y2 - y1) * ep;
+          const col = crit ? "#ef4444" : "#475569";
+          drawArrow(x1, y1, cx, cy, col, crit ? 4 : 2);
+          if (ep > 0.7) {
+            ctx.fillStyle = col;
+            ctx.font = "bold 13px Tahoma, Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 12);
+          }
+        }
+      });
+
+      Object.values(nodes).forEach(([x, y, lines, crit]) => {
+        const col = crit ? "#ef4444" : "#334155";
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 47, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11.5px Tahoma, Arial";
+        ctx.textAlign = "center";
